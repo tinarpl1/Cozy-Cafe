@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Cozy Cafe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body {
+  background: #fcecec;
+  font-family: 'Press Start 2P', cursive;
+  text-align: center;
+  margin: 0;
+}
+
+.box {
+  width: 90%;
+  max-width: 380px;
+  margin: 30px auto;
+  background: #fff;
+  border: 4px solid #d88c9a;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 6px 6px 0px #d88c9a;
+}
+
+h1 { font-size: 12px; color:#d88c9a; }
+h2 { font-size: 13px; }
+p { font-size: 9px; }
+
+input {
+  width: 90%;
+  padding: 8px;
+  margin: 8px 0;
+  font-family: 'Press Start 2P';
+  font-size: 8px;
+  text-align:center;
+}
+
+.btn {
+  padding: 10px;
+  background: #d88c9a;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.menu button {
+  margin: 5px;
+  padding: 10px;
+  border: 2px solid #d88c9a;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px;
+}
+
+.card {
+  margin-top: 15px;
+  padding: 15px;
+  border: 3px solid #d88c9a;
+  border-radius: 12px;
+  background: #fff7f8;
+}
+
+.cart {
+  text-align:left;
+  font-size:9px;
+  margin-top:15px;
+}
+
+.cart-item {
+  display:flex;
+  justify-content:space-between;
+}
+
+.delete {
+  color:red;
+  cursor:pointer;
+}
+
+.receipt {
+  margin-top:15px;
+  border:2px dashed #d88c9a;
+  padding:10px;
+  font-size:9px;
+  display:none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #d88c9a;
+  color: white;
+  padding: 8px;
+  border-radius: 10px;
+  display: none;
+  font-size: 9px;
+}
+
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<div class="box" id="loginBox">
+  <h1>Cozy Cafe ☕</h1>
+  <p>Login dulu ya!</p>
+
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+
+  <button class="btn" onclick="login()">Login</button>
+</div>
+
+<div class="box hidden" id="appBox">
+  <h1>Cozy Cafe ☕</h1>
+  <p id="welcome"></p>
+
+  <div class="menu">
+    <button onclick="selectDrink('Latte',15000)">☕</button>
+    <button onclick="selectDrink('Matcha',12000)">🍵</button>
+    <button onclick="selectDrink('Lemon Tea',10000)">🍋</button>
+    <button onclick="selectDrink('Coffee',8000)">🧋</button>
+    <button onclick="selectDrink('Cappuccino',16000)">🥤</button>
+    <button onclick="selectDrink('Chocolate',14000)">🍫</button>
+    <button onclick="selectDrink('Strawberry Milk',13000)">🍓</button>
+    <button onclick="selectDrink('Americano',11000)">☕</button>
+  </div>
+
+  <div class="card">
+    <h2 id="drinkName">Latte</h2>
+    <p id="price">Rp15.000</p>
+
+    <input type="number" id="qty" value="1" min="1">
+    <p id="total">Total: Rp15.000</p>
+
+    <button class="btn" onclick="addToCart()">+ Keranjang</button>
+  </div>
+
+  <div class="cart">
+    <b>🛒 Keranjang:</b>
+    <div id="cartList"></div>
+    <p id="grandTotal">Total: Rp0</p>
+    <button class="btn" onclick="checkout()">Pesan</button>
+  </div>
+
+  <div class="receipt" id="receipt"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 🔊 SUARA -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="successSound" src="https://www.soundjay.com/buttons/sounds/button-09.mp3"></audio>
+
+<script>
+function playClick(){
+  document.getElementById("clickSound").play();
+}
+
+function playSuccess(){
+  document.getElementById("successSound").play();
+}
+
+// LOGIN
+function login(){
+  let user = document.getElementById("username").value;
+  let pass = document.getElementById("password").value;
+
+  if(user !== "" && pass !== ""){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("appBox").classList.remove("hidden");
+
+    document.getElementById("welcome").innerText = "Hi, " + user + " 👋";
+    showToast("Login berhasil!");
+    playSuccess();
+  } else {
+    alert("Isi dulu username & password!");
+  }
+}
+
+// APP
+let currentName="Latte";
+let currentPrice=15000;
+let cart=[];
+
+function selectDrink(n,p){
+  playClick();
+  currentName=n;
+  currentPrice=p;
+  document.getElementById("drinkName").innerText=n;
+  document.getElementById("price").innerText="Rp"+p.toLocaleString();
+  updateTotal();
+}
+
+function updateTotal(){
+  let q=document.getElementById("qty").value;
+  document.getElementById("total").innerText="Total: Rp"+(q*currentPrice).toLocaleString();
+}
+
+document.getElementById("qty").addEventListener("input",updateTotal);
+
+function addToCart(){
+  playClick();
+  let q=document.getElementById("qty").value;
+  cart.push({name:currentName,price:currentPrice,qty:q});
+  renderCart();
+  showToast("Ditambahkan!");
+}
+
+function renderCart(){
+  let list=document.getElementById("cartList");
+  list.innerHTML="";
+  let total=0;
+
+  cart.forEach((item,i)=>{
+    let t=item.price*item.qty;
+    total+=t;
+    list.innerHTML+=`
+      <div class="cart-item">
+        ${item.name} x${item.qty}
+        <span class="delete" onclick="removeItem(${i})">❌</span>
+      </div>`;
+  });
+
+  document.getElementById("grandTotal").innerText="Total: Rp"+total.toLocaleString();
+}
+
+function removeItem(i){
+  playClick();
+  cart.splice(i,1);
+  renderCart();
+  showToast("Dihapus!");
+}
+
+function checkout(){
+  playSuccess();
+  let receipt=document.getElementById("receipt");
+  let total=0;
+  let txt="<b>🧾 STRUK</b><br><br>";
+
+  cart.forEach(item=>{
+    let t=item.price*item.qty;
+    total+=t;
+    txt+=`${item.name} x${item.qty} = Rp${t.toLocaleString()}<br>`;
+  });
+
+  txt+="<br><b>Total: Rp"+total.toLocaleString()+"</b>";
+  receipt.innerHTML=txt;
+  receipt.style.display="block";
+
+  showToast("Pesanan berhasil!");
+}
+
+function showToast(msg){
+  let t=document.getElementById("toast");
+  t.innerText=msg;
+  t.style.display="block";
+
+  setTimeout(()=>{
+    t.style.display="none";
+  },1500);
+}
+</script>
+
+</body>
+</html>
